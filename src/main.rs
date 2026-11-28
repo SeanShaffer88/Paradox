@@ -48,6 +48,7 @@ fn run() -> Result<(), Error> {
             }
         }
         "debug" => debug_command(args.collect()),
+        "inspect" => inspect_command(args.collect()),
         "help" | "--help" | "-h" => {
             print_help();
             Ok(())
@@ -157,6 +158,44 @@ fn replay_command(args: Vec<OsString>) -> Result<(), Error> {
             differences.join("; ")
         )))
     }
+}
+
+fn inspect_command(args: Vec<OsString>) -> Result<(), Error> {
+    let [flag, path] = args.as_slice() else {
+        return Err(Error::Process(
+            "usage: paradox inspect --trace trace.log".into(),
+        ));
+    };
+    if flag != "--trace" {
+        return Err(Error::Process(
+            "usage: paradox inspect --trace trace.log".into(),
+        ));
+    }
+    let path = Path::new(path);
+    let metadata = path.metadata()?;
+    if !metadata.is_file() || metadata.len() > 256 * 1024 * 1024 {
+        return Err(Error::Process(
+            "inspect needs a regular trace file no larger than 256 MiB".into(),
+        ));
+    }
+    let events = read_trace(path)?;
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    write!(out, "{{\"event_count\":{},\"events\":[", events.len())?;
+    for (i, event) in events.iter().enumerate() {
+        if i != 0 {
+            write!(out, ",")?;
+        }
+        write!(
+            out,
+            "{{\"sequence\":{},\"kind\":\"{}\",\"bytes\":{}}}",
+            event.sequence,
+            event_name(event.kind),
+            event.payload.len()
+        )?;
+    }
+    writeln!(out, "]}}")?;
+    out.flush()?;
+    Ok(())
 }
 
 fn debug_command(args: Vec<OsString>) -> Result<(), Error> {
@@ -671,13 +710,14 @@ fn print_event(event: &TraceEvent) {
 
 fn print_help() {
     println!(
-        "Paradox — process I/O replay and trace inspection\n\
+        "Paradox - process I/O replay and trace inspection\n\
          \n\
          Commands:\n\
            paradox record --output trace.log [--force] -- program.exe [args...]\n\
            paradox replay run --trace trace.log --executable program.exe\n\
            paradox replay debug --trace trace.log\n\
            paradox debug --trace trace.log\n\
+           paradox inspect --trace trace.log\n\
          \n\
          Record captures stdin, stdout, stderr, and exit status. Replay runs\n\
          the executable again; it does not intercept OS calls or instruction\n\

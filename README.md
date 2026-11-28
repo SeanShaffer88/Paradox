@@ -75,6 +75,14 @@ The trace debugger lists events and accepts `step-forward`, `step-back`,
 not single-step CPU instructions. Register inspection reports that this trace
 contains no register snapshots.
 
+For scripts and local AI, run:
+
+    paradox inspect --trace run.trace
+
+It prints one JSON object with event order, kinds, and byte counts. It does
+not run the recorded program or print recorded data. Files over 256 MiB are
+rejected. An unreadable or invalid trace returns a nonzero exit code.
+
 ## Instrumented deterministic inputs
 
 Applications can use the library's `EventSession` to log explicit
