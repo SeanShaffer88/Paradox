@@ -1,6 +1,6 @@
 [package]
 name = "paradox-replay"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "A zero-dependency process replay and deterministic event trace debugger"
 license = "MIT"
