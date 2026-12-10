@@ -2,6 +2,10 @@
 
 Record and compare what a Windows command reads and writes through standard input and output.
 
+**On this page:** [Start here](#start-here) · [Guide](#help-and-reference)
+
+## Start here
+
 Download the Windows x64 preview. It compares program input and output; it does not record everything a program does.
 
 [Download and release notes](https://github.com/SeanShaffer88/Paradox/releases/tag/v0.1.1)
@@ -16,6 +20,18 @@ instructions. It does not inject code into or sandbox a target. Consequently,
 it cannot promise deterministic replay of arbitrary native binaries or
 instruction-level reverse debugging.
 
+## Download for Windows x64
+
+Each GitHub Release includes a Windows x64 ZIP containing `paradox.exe`, this
+README, and the license, plus a `.sha256` checksum file. Verify the downloaded
+archive in PowerShell with `Get-FileHash .\paradox-vX.Y.Z-windows-x64.zip
+-Algorithm SHA256`.
+
+## Help and reference
+
+<details>
+<summary>Usage and troubleshooting</summary>
+
 ## Supported environment
 
 - Windows 11, x64
@@ -25,22 +41,6 @@ instruction-level reverse debugging.
 The code uses only Rust's standard library. It is kept portable enough to run
 the unit tests on other development hosts, but Windows 11 x64 is the supported
 target.
-
-## Build and test
-
-```powershell
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-cargo build --release
-```
-
-## Download for Windows x64
-
-Each GitHub Release includes a Windows x64 ZIP containing `paradox.exe`, this
-README, and the license, plus a `.sha256` checksum file. Verify the downloaded
-archive in PowerShell with `Get-FileHash .\paradox-vX.Y.Z-windows-x64.zip
--Algorithm SHA256`.
 
 ## Record and replay a process
 
@@ -140,14 +140,6 @@ and decoded into owned values. Checksums detect accidental corruption; they do
 not provide authentication or protect a trace against malicious modification.
 The current format is not memory-mapped and does not offer zero-copy decoding.
 
-## Architecture
-
-- `storage`: bounded, sequenced trace frames and validation
-- `recorder`: appends explicit events
-- `interceptor`: application-level source/replay boundary
-- `replay`: event cursor with forward and backward navigation
-- `main`: process I/O capture, rerun-and-compare, and CLI
-
 ## Current limits and next engineering steps
 
 True native time-travel debugging requires platform-specific instrumentation,
@@ -159,3 +151,27 @@ target constraints, snapshot consistency, trace durability, and hostile or
 malformed input handling. The present CLI should be treated as a local
 development prototype, not a security boundary or a replacement for a native
 debugger.
+
+</details>
+
+<details>
+<summary>Build, tests and automation</summary>
+
+## Build and test
+
+```powershell
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo build --release
+```
+
+## Architecture
+
+- `storage`: bounded, sequenced trace frames and validation
+- `recorder`: appends explicit events
+- `interceptor`: application-level source/replay boundary
+- `replay`: event cursor with forward and backward navigation
+- `main`: process I/O capture, rerun-and-compare, and CLI
+
+</details>
