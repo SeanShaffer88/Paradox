@@ -1,5 +1,11 @@
 # Paradox
 
+Record and compare what a Windows command reads and writes through standard input and output.
+
+Download the Windows x64 preview. It compares program input and output; it does not record everything a program does.
+
+[Download and release notes](https://github.com/SeanShaffer88/Paradox/releases/tag/v0.1.1)
+
 Paradox is a zero-dependency Rust prototype for recording and comparing a
 native program's standard I/O, plus an explicit event-replay library for
 applications that add their own instrumentation.
